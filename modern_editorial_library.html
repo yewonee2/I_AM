@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forest Library - 개인 북 큐레이션</title>
+    <!-- Play Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for Noto Sans & Editorial Accent (Cormorant Garamond) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forestInk: '#27463F',      // Primary 깊고 고고한 잉크 그린
+                        mossGreen: '#5F7A6D',      // Secondary 차분한 자연의 이끼 그린
+                        warmGold: '#C8A96A',       // Accent 따뜻하고 우아한 골드 포인트
+                        paperWhite: '#FAF9F7',     // Base Background 부드러운 종이 질감의 웜 화이트
+                        editorialSand: '#F3EFE6',   // Deep Base Background 우아하고 안락한 미색 샌드
+                        softGray: '#E6E3DD',       // Border 편안한 연회색 경계선
+                        charcoal: '#222222',       // Text 시각적 피로를 줄여주는 차콜 블랙
+                        editorialGray: '#727272',  // Sub Text 정제된 가독성의 중간 회색
+                    },
+                    fontFamily: {
+                        body: ['"Noto Sans KR"', 'sans-serif'], // 본문: NotoSans
+                        title: ['"HSBombaram40"', '"Cormorant Garamond"', 'serif'], // 큰제목: HS봄바람체4.0
+                        bookTitle: ['"BookkMyungjo"', 'serif'], // 책제목: 부크크 명조
+                        paperlogy: ['"Paperlogy"', 'sans-serif'], // 세부소주제: 페이퍼로지
+                        quote: ['"SongamLeeHyeongSik"', 'cursive'], // 인상깊은문장: 송암 이형식체
+                        serifAccent: ['"Cormorant Garamond"', 'serif']
+                    },
+                    borderRadius: {
+                        card: '24px',
+                        btn: '18px',
+                    },
+                    boxShadow: {
+                        defaultCard: '0 10px 30px rgba(0, 0, 0, 0.05)',
+                        hoverCard: '0 18px 45px rgba(39, 70, 63, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* HS봄바람체 4.0 로컬 설치 버전 대응 및 2.0/3.0 프리미엄 웹폰트 가동 */
+        @font-face {
+            font-family: 'HSBombaram40';
+            src: local('HS봄바람체4.0'), local('HS봄바람체 4.0'), url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/HSBombaram.woff') format('woff');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* 부크크 명조 (BookkMyungjo) Webfont Import */
+        @font-face {
+            font-family: 'BookkMyungjo';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/BookkMyungjo-Lt.woff2') format('woff2');
+            font-weight: 400;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'BookkMyungjo';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/BookkMyungjo-Bd.woff2') format('woff2');
+            font-weight: 700;
+            font-display: swap;
+        }
+
+        /* 페이퍼로지 (Paperlogy) Webfont Import */
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* 송암 이형식체 Webfont Import */
+        @font-face {
+            font-family: 'SongamLeeHyeongSik';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/SongamIhyeongsik-Regular.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FAF9F7;
+            color: #222222;
+            overflow-x: hidden;
+            letter-spacing: -0.015em;
+        }
+
+        /* Ambient subtle paper texture overlay */
+        .paper-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: radial-gradient(rgba(0, 0, 0, 0.012) 1px, transparent 0);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.8;
+        }
+
+        /* Premium Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5F7A6D;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #27463F;
+        }
+
+        /* Premium Glow and Shadows */
+        .text-glow-gold {
+            text-shadow: 0 4px 15px rgba(200, 169, 106, 0.35);
+        }
+        .text-glow-light {
+            text-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+        }
+        .text-glow-dark {
+            text-shadow: 0 2px 8px rgba(39, 70, 63, 0.15);
+        }
+
+        /* Intersection Observer - Minimal Editorial Fade Up */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Flat but soft premium cards */
+        .premium-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E6E3DD;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .premium-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 18px 45px rgba(39, 70, 63, 0.08);
+            border-color: #C8A96A;
+        }
+
+        .editorial-line {
+            position: relative;
+        }
+        .editorial-line::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 45px;
+            height: 1.5px;
+            background-color: #C8A96A;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <div class="paper-overlay"></div>
+
+    <!-- Navigation Bar (Re-designed with high-contrast premium Forest Ink color) -->
+    <nav class="sticky top-0 z-50 bg-forestInk text-paperWhite/90 border-b border-mossGreen/30 shadow-md transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <a href="#" class="flex items-center gap-3.5 group">
+                        <div class="w-10 h-10 rounded-full bg-warmGold flex items-center justify-center text-forestInk group-hover:bg-paperWhite group-hover:text-forestInk transition-all duration-500 shadow-sm">
+                            <i class="fa-solid fa-feather-pointed text-base"></i>
+                        </div>
+                        <span class="font-title font-bold text-xl tracking-wider text-paperWhite group-hover:text-warmGold transition-colors duration-500 text-glow-light">Forest Library</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-10 text-xs tracking-widest uppercase font-semibold text-paperWhite/75">
+                    <a href="#about" class="hover:text-warmGold hover:scale-105 transition-all">서재 소개</a>
+                    <a href="#todays-pick" class="hover:text-warmGold hover:scale-105 transition-all">오늘의 발견</a>
+                    <a href="#collection" class="hover:text-warmGold hover:scale-105 transition-all">도서 컬렉션</a>
+                    <a href="#recommend-target" class="hover:text-warmGold hover:scale-105 transition-all">추천 타겟</a>
+                    <a href="#detail-section" class="hover:text-warmGold hover:scale-105 transition-all">상세 서평</a>
+                    <a href="#recommend-target" class="hover:text-white text-warmGold transition-colors font-bold tracking-widest text-glow-gold">이런 분께</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="p-2 rounded-md text-paperWhite hover:bg-mossGreen/25 focus:outline-none transition-colors">
+                        <i class="fa-solid fa-bars-staggered text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-forestInk border-t border-mossGreen/20 px-6 pt-2 pb-6 space-y-3">
+            <a href="#about" class="block px-3 py-2 rounded-lg text-sm font-semibold text-paperWhite/80 hover:bg-mossGreen/20 hover:text-warmGold">서재 소개</a>
+            <a href="#todays-pick" class="block px-3 py-2 rounded-lg text-sm font-semibold text-paperWhite/80 hover:bg-mossGreen/20 hover:text-warmGold">오늘의 발견</a>
+            <a href="#collection" class="block px-3 py-2 rounded-lg text-sm font-semibold text-paperWhite/80 hover:bg-mossGreen/20 hover:text-warmGold">도서 컬렉션</a>
+            <a href="#recommend-target" class="block px-3 py-2 rounded-lg text-sm font-semibold text-paperWhite/80 hover:bg-mossGreen/20 hover:text-warmGold">추천 타겟</a>
+            <a href="#detail-section" class="block px-3 py-2 rounded-lg text-sm font-semibold text-paperWhite/80 hover:bg-mossGreen/20 hover:text-warmGold">상세 서평</a>
+            <a href="#recommend-target" class="block px-3 py-2 rounded-lg text-sm font-bold text-warmGold hover:bg-mossGreen/25">이런 분께</a>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <header class="relative min-h-[92vh] flex items-center justify-center overflow-hidden py-24" style="background: linear-gradient(135deg, #27463F 0%, #35574D 45%, #5F7A6D 100%);">
+        <!-- Abstract Natural elements in Hero -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none">
+            <div class="absolute top-12 left-12 text-warmGold text-3xl animate-pulse"><i class="fa-solid fa-leaf"></i></div>
+            <div class="absolute bottom-24 right-24 text-paperWhite text-4xl animate-bounce" style="animation-duration: 7s;"><i class="fa-solid fa-seedling"></i></div>
+            <div class="absolute top-1/3 left-[78%] text-warmGold text-2xl animate-pulse"><i class="fa-solid fa-leaf"></i></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-6 text-center z-10 flex flex-col items-center justify-center">
+            <!-- Icon Decoration -->
+            <div class="mb-8 w-14 h-14 rounded-full bg-paperWhite/10 flex items-center justify-center border border-paperWhite/20 shadow-inner">
+                <i class="fa-solid fa-feather text-lg text-warmGold animate-pulse"></i>
+            </div>
+            
+            <h1 class="font-title font-extrabold text-5xl sm:text-6xl lg:text-7xl tracking-wide text-paperWhite mb-6 leading-tight text-glow-light">
+                Forest Library
+            </h1>
+            
+            <p class="font-title text-xl sm:text-2xl text-paperWhite/90 tracking-widest max-w-2xl mb-14 border-y border-paperWhite/20 py-5 text-glow-gold">
+                "한 권씩, 오래 기억하고 싶은 책들을 소개합니다."
+            </p>
+
+            <!-- 3D Stacked Books (책 더미 그래픽 영역) -->
+            <div class="relative w-full max-w-sm h-80 flex flex-col justify-end items-center mb-16 select-none">
+                <!-- Book 6 (Top) -->
+                <div onclick="scrollToElement('#collection'); filterGenre('인문/사회')" class="absolute bottom-[200px] w-48 h-10 bg-[#3D5A4E] rounded-md shadow-md hover:-translate-y-2 hover:shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-between px-4 text-paperWhite border border-paperWhite/15 rotate-[-2deg] transform origin-bottom">
+                    <span class="font-bookTitle text-xs tracking-wider font-bold">평균의 종말</span>
+                    <span class="text-[9px] text-warmGold font-serifAccent italic">인문사회</span>
+                </div>
+                <!-- Book 5 -->
+                <div onclick="scrollToElement('#collection'); filterGenre('철학')" class="absolute bottom-[160px] w-52 h-11 bg-[#4A3B2B] rounded-md shadow-lg hover:-translate-y-2 hover:shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-between px-4 text-paperWhite border border-paperWhite/15 rotate-[3deg] transform origin-bottom">
+                    <span class="font-bookTitle text-xs tracking-wider font-bold">위버멘쉬</span>
+                    <span class="text-[9px] text-warmGold font-serifAccent italic">철학</span>
+                </div>
+                <!-- Book 4 -->
+                <div onclick="scrollToElement('#collection'); filterGenre('SF')" class="absolute bottom-[120px] w-56 h-11 bg-[#C8A96A] rounded-md shadow-lg hover:-translate-y-2 hover:shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-between px-4 text-forestInk border border-paperWhite/15 rotate-[-1deg] transform origin-bottom">
+                    <span class="font-bookTitle text-xs tracking-wider font-bold">당신 인생의 이야기</span>
+                    <span class="text-[9px] text-forestInk font-serifAccent italic">SF</span>
+                </div>
+                <!-- Book 3 -->
+                <div onclick="scrollToElement('#collection'); filterGenre('추리')" class="absolute bottom-[80px] w-60 h-12 bg-[#1A262E] rounded-md shadow-xl hover:-translate-y-2 hover:shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-between px-4 text-paperWhite border border-paperWhite/15 rotate-[2deg] transform origin-bottom">
+                    <span class="font-bookTitle text-xs tracking-wider font-bold">악의</span>
+                    <span class="text-[9px] text-warmGold font-serifAccent italic">추리</span>
+                </div>
+                <!-- Book 2 -->
+                <div onclick="scrollToElement('#collection'); filterGenre('스릴러')" class="absolute bottom-[40px] w-64 h-12 bg-[#5F3C2B] rounded-md shadow-2xl hover:-translate-y-2 hover:shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-between px-4 text-paperWhite border border-paperWhite/15 rotate-[-3deg] transform origin-bottom">
+                    <span class="font-bookTitle text-xs tracking-wider font-bold">메스 사냥꾼</span>
+                    <span class="text-[9px] text-warmGold font-serifAccent italic">스릴러</span>
+                </div>
+                <!-- Book 1 (Bottom) -->
+                <div onclick="scrollToElement('#collection'); filterGenre('추리')" class="absolute bottom-0 w-72 h-14 bg-[#1B322C] rounded-md shadow-2xl hover:-translate-y-2 hover:shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-between px-5 text-paperWhite border border-warmGold/20 rotate-[1deg] transform origin-bottom">
+                    <span class="font-bookTitle text-sm tracking-wider font-bold">종의 기원</span>
+                    <span class="text-[10px] text-warmGold font-serifAccent italic">추리/스릴러</span>
+                </div>
+            </div>
+
+            <!-- Scroll Indicator -->
+            <a href="#about" class="group flex flex-col items-center gap-2.5 text-paperWhite/80 hover:text-warmGold transition-colors duration-500">
+                <span class="text-[10px] uppercase tracking-widest font-semibold font-body">Explore Forest</span>
+                <div class="w-[1px] h-12 bg-paperWhite/25 group-hover:bg-warmGold transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1/2 bg-warmGold animate-bounce"></div>
+                </div>
+            </a>
+        </div>
+    </header>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1.5px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 2. Today's Pick (Seamless gradient transition from green to light beige) -->
+    <section id="todays-pick" class="py-32 px-6 sm:px-8 lg:px-12 w-full transition-colors duration-500" style="background: linear-gradient(180deg, #5F7A6D 0%, #FAF9F7 100%);">
+        <div class="max-w-7xl mx-auto reveal">
+            <div class="text-center mb-20">
+                <span class="text-forestInk font-serifAccent italic tracking-widest text-lg font-bold block mb-2">Today's Selection</span>
+                <h2 class="font-title text-3xl sm:text-4xl font-semibold text-forestInk editorial-line text-glow-dark">오늘의 발견, 이 책을 펼치다</h2>
+            </div>
+
+            <div class="bg-white rounded-[24px] border border-softGray p-8 sm:p-14 shadow-defaultCard flex flex-col lg:flex-row gap-16 items-center hover:shadow-hoverCard transition-all duration-500">
+                <!-- Left: Cover Art -->
+                <div class="w-full lg:w-2/5 flex justify-center">
+                    <div class="bg-paperWhite p-4 rounded-[32px] border border-softGray/80 shadow-[0_12px_30px_rgba(39,70,63,0.06)]">
+                        <div class="relative w-52 sm:w-60 aspect-[3/4.2] rounded-2xl overflow-hidden shadow-sm transform group hover:scale-103 transition-transform duration-500">
+                            <img id="today-image" src="" alt="당신 인생의 이야기" class="w-full h-full object-cover transition-all duration-300" onerror="handleImageError(this, '당신 인생의 이야기')">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-40"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Book Details -->
+                <div class="w-full lg:w-3/5 flex flex-col space-y-7">
+                    <div class="flex flex-wrap items-center gap-3.5">
+                        <span class="px-3.5 py-1 rounded-full bg-forestInk/5 border border-forestInk/10 text-forestInk text-[11px] font-semibold tracking-wider font-body">SF</span>
+                        <div class="flex text-amber-400 text-xs">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <span class="text-xs text-editorialGray font-medium font-body">평점: 5.0 / 5.0</span>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bookTitle text-3xl sm:text-4xl font-bold text-forestInk leading-tight">당신 인생의 이야기</h3>
+                        <p class="text-editorialGray text-base mt-1.5 font-bookTitle italic">테드 창 저</p>
+                    </div>
+
+                    <div class="bg-[#FAF9F7] border-l-2 border-warmGold p-5 rounded-r-xl">
+                        <p class="font-quote text-forestInk font-medium text-2xl leading-relaxed tracking-wide">
+                            "시간을 넘어 우주와 인간을 바라보게 만드는 기적 같은 걸작"
+                        </p>
+                    </div>
+
+                    <div class="space-y-4 text-charcoal">
+                        <!-- 세부 소주제: 페이퍼로지 적용 -->
+                        <h4 class="font-paperlogy font-bold text-forestInk flex items-center gap-2 text-base tracking-wide">
+                            <span class="w-1.5 h-1.5 rounded-full bg-warmGold"></span>
+                            큐레이터의 추천 이유
+                        </h4>
+                        <p class="leading-relaxed text-sm sm:text-base text-editorialGray font-body">
+                            치밀한 과학적 지식을 서정적인 문장으로 변형하여, 삶의 시작과 예정된 비극적 끝을 마주하고도 당당하게 걸어 나가겠다고 다짐하게 만드는 인간 존엄을 찬미하는 감동의 SF
+                        </p>
+                    </div>
+
+                    <div class="pt-8 border-t border-softGray/80 flex flex-wrap gap-6 items-center justify-between">
+                        <div>
+                            <!-- 세부 소주제: 페이퍼로지 적용 -->
+                            <span class="font-paperlogy text-[10px] uppercase tracking-wider text-editorialGray/70 block font-bold">추천 대상</span>
+                            <span class="font-medium text-forestInk text-sm font-body">우주, 언어학, 삶의 철학적 의미에 대해 고찰해보고 싶은 독자</span>
+                        </div>
+                        <button onclick="scrollToElement('#detail-section'); selectBook('story')" class="px-6 py-3 bg-forestInk hover:bg-warmGold text-paperWhite text-xs font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-500 transform active:scale-98 flex items-center gap-2.5 font-body">
+                            <span>상세 분석 보러가기</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 3. 사이트 소개 (About Section - Clean Paper White backdrop) -->
+    <section id="about" class="py-32 bg-white reveal">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <!-- Left Content -->
+                <div class="space-y-8">
+                    <div class="inline-flex items-center gap-3 text-warmGold font-serifAccent italic tracking-widest text-lg">
+                        <span class="h-[1px] w-8 bg-warmGold"></span>
+                        About Space
+                    </div>
+                    <h2 class="font-title text-3xl sm:text-4xl lg:text-5xl font-semibold text-forestInk leading-snug">이곳은 어떤 공간인가요?</h2>
+                    
+                    <p class="text-charcoal text-sm sm:text-base leading-relaxed space-y-6 font-body">
+                        <span class="block">
+                            <strong>Forest Library</strong>는 복잡하고 바쁜 일상에서 벗어나, 푸른 나무들이 둘러싸인 조용한 숲속 북카페에 들어선 것처럼 편안함을 주는 개인 북 큐레이션 서재입니다.
+                        </span>
+                        <span class="block text-editorialGray">
+                            단순한 독서 기록장이 아닙니다. 제가 실제로 페이지를 넘겨가며 짜릿함을 느끼고, 눈물을 훔치고, 삶을 돌아보게 했던 <strong>엄선된 도서</strong>만을 직접 한 권씩 손수 큐레이팅하여 올리는 특별한 책장입니다.
+                        </span>
+                        <span class="block text-editorialGray">
+                            남들의 평판이나 베스트셀러 순위에 연연하지 않고, 직접 읽고 느꼈던 <strong>솔직한 생각과 가슴 깊이 와닿은 한 줄</strong>을 아낌없이 나눕니다. 이곳을 방문하는 모든 분들이 일상에 마법 같은 지혜를 심어줄 수 있는 '인생 책' 한 권을 쉽게 발견해 가기를 온 마음으로 바랍니다.
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Right Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-[#FAF9F7] p-6 rounded-2xl border border-softGray shadow-sm hover:border-warmGold/40 transition-colors duration-500">
+                        <div class="w-8 h-8 rounded-lg bg-forestInk/5 flex items-center justify-center text-forestInk mb-4 border border-forestInk/10">
+                            <i class="fa-solid fa-heart text-xs"></i>
+                        </div>
+                        <h4 class="font-paperlogy font-bold text-forestInk text-sm mb-2">엄선된 도서만 큐레이션</h4>
+                        <p class="text-xs text-editorialGray leading-relaxed font-body">직접 끝까지 정독하고 마음의 큰 울림을 주었던 책들만 가려서 담았습니다.</p>
+                    </div>
+
+                    <div class="bg-[#FAF9F7] p-6 rounded-2xl border border-softGray shadow-sm hover:border-warmGold/40 transition-colors duration-500">
+                        <div class="w-8 h-8 rounded-lg bg-forestInk/5 flex items-center justify-center text-forestInk mb-4 border border-forestInk/10">
+                            <i class="fa-solid fa-star text-xs"></i>
+                        </div>
+                        <h4 class="font-paperlogy font-bold text-forestInk text-sm mb-2">책장 탐색용 평점</h4>
+                        <p class="text-xs text-editorialGray leading-relaxed font-body">솔직하고 직관적인 평점과 각 장르별 정밀한 추천 타겟층을 제시합니다.</p>
+                    </div>
+
+                    <div class="bg-[#FAF9F7] p-6 rounded-2xl border border-softGray shadow-sm hover:border-warmGold/40 transition-colors duration-500">
+                        <div class="w-8 h-8 rounded-lg bg-forestInk/5 flex items-center justify-center text-forestInk mb-4 border border-forestInk/10">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </div>
+                        <h4 class="font-paperlogy font-bold text-forestInk text-sm mb-2">테마별/장르별 탐색</h4>
+                        <p class="text-xs text-editorialGray leading-relaxed font-body">추리, 스릴러, 철학, SF, 인문사회 등 본인의 감성 코드에 맞춘 도서 필터링을 지원합니다.</p>
+                    </div>
+
+                    <div class="bg-[#FAF9F7] p-6 rounded-2xl border border-softGray shadow-sm hover:border-warmGold/40 transition-colors duration-500">
+                        <div class="w-8 h-8 rounded-lg bg-forestInk/5 flex items-center justify-center text-forestInk mb-4 border border-forestInk/10">
+                            <i class="fa-solid fa-pen-nib text-xs"></i>
+                        </div>
+                        <h4 class="font-paperlogy font-bold text-forestInk text-sm mb-2">진짜 추천 이유 중심</h4>
+                        <p class="text-xs text-editorialGray leading-relaxed font-body">과도한 스포일러는 지양하고, 어떤 가치를 전달받을 수 있는지 추천 이유를 명확하게 제시합니다.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 4. 추천 도서 목록 & 장르별 북 큐레이션 (Warm Ivory Gradient backdrop - Soft Yellow / Beige spectrum) -->
+    <section id="collection" class="py-32 px-6 sm:px-8 lg:px-12 w-full transition-all duration-500" style="background: linear-gradient(180deg, #FAF9F7 0%, #EFEBE0 100%);">
+        <div class="max-w-7xl mx-auto reveal">
+            <div class="text-center mb-16">
+                <span class="text-warmGold font-serifAccent italic tracking-widest text-lg font-light block mb-2">Library Collection</span>
+                <h2 class="font-title text-3xl sm:text-4xl font-semibold text-forestInk editorial-line text-glow-dark">큐레이터가 사랑하는 책들</h2>
+                <p class="text-editorialGray mt-3 text-xs sm:text-sm font-body">아래 장르 버튼을 클릭하면 해당 카테고리의 책들만 아기자기하게 정렬됩니다.</p>
+            </div>
+
+            <!-- Genre Filtering Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-16 font-body">
+                <button onclick="filterGenre('all')" class="genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-paperWhite bg-forestInk border-forestInk shadow-sm" data-genre="all">
+                    전체 보기
+                </button>
+                <button onclick="filterGenre('추리')" class="genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-editorialGray bg-white border-softGray hover:border-forestInk" data-genre="추리">
+                    추리
+                </button>
+                <button onclick="filterGenre('스릴러')" class="genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-editorialGray bg-white border-softGray hover:border-forestInk" data-genre="스릴러">
+                    스릴러
+                </button>
+                <button onclick="filterGenre('SF')" class="genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-editorialGray bg-white border-softGray hover:border-forestInk" data-genre="SF">
+                    SF
+                </button>
+                <button onclick="filterGenre('철학')" class="genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-editorialGray bg-white border-softGray hover:border-forestInk" data-genre="철학">
+                    철학
+                </button>
+                <button onclick="filterGenre('인문/사회')" class="genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-editorialGray bg-white border-softGray hover:border-forestInk" data-genre="인문/사회">
+                    인문/사회
+                </button>
+            </div>
+
+            <!-- Books Dynamic Grid (Sized to ~70% of previous scale for ultra premium high-density look) -->
+            <div id="books-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5 sm:gap-6">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 7. 이런 분께 추천합니다 (Warm Sand Background / Beige Yellow continues) -->
+    <section id="recommend-target" class="py-32 w-full" style="background: #EFEBE0;">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 reveal">
+            <div class="text-center mb-20">
+                <span class="text-warmGold font-serifAccent italic tracking-widest text-lg font-light block mb-2">Who is this for?</span>
+                <h2 class="font-title text-3xl sm:text-4xl font-semibold text-forestInk editorial-line text-glow-dark">이런 분들이라면 더욱 환영합니다</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-8 rounded-2xl border border-softGray text-center flex flex-col items-center shadow-defaultCard hover:shadow-hoverCard transition-all duration-500 transform hover:-translate-y-1">
+                    <div class="w-10 h-10 rounded-full bg-forestInk/5 border border-forestInk/10 flex items-center justify-center text-forestInk mb-6">
+                        <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+                    </div>
+                    <h3 class="font-title font-bold text-forestInk text-base mb-3">이야기 몰입가</h3>
+                    <p class="text-xs text-editorialGray leading-relaxed font-body">
+                        페이지를 열자마자 시간 가는 줄 모르고 빠져들어 완벽히 전율하고 몰입하는 소설을 찾고 계신 분
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-8 rounded-2xl border border-softGray text-center flex flex-col items-center shadow-defaultCard hover:shadow-hoverCard transition-all duration-500 transform hover:-translate-y-1">
+                    <div class="w-10 h-10 rounded-full bg-forestInk/5 border border-forestInk/10 flex items-center justify-center text-forestInk mb-6">
+                        <i class="fa-solid fa-brain text-sm"></i>
+                    </div>
+                    <h3 class="font-title font-bold text-forestInk text-base mb-3">사색과 물음의 탐구자</h3>
+                    <p class="text-xs text-editorialGray leading-relaxed font-body">
+                        책을 덮은 뒤에도 삶과 우주, 나 자신에 대해 질문을 던지며 지적 자극을 얻기 원하시는 분
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-8 rounded-2xl border border-softGray text-center flex flex-col items-center shadow-defaultCard hover:shadow-hoverCard transition-all duration-500 transform hover:-translate-y-1">
+                    <div class="w-10 h-10 rounded-full bg-forestInk/5 border border-forestInk/10 flex items-center justify-center text-forestInk mb-6">
+                        <i class="fa-solid fa-shuffle text-sm"></i>
+                    </div>
+                    <h3 class="font-title font-bold text-forestInk text-base mb-3">올라운더 독서가</h3>
+                    <p class="text-xs text-editorialGray leading-relaxed font-body">
+                        한 분야에 치우치지 않고 SF, 추리스릴러, 서양 철학, 사회 비평까지 넓고 깊은 안목을 키우고 싶으신 분
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white p-8 rounded-2xl border border-softGray text-center flex flex-col items-center shadow-defaultCard hover:shadow-hoverCard transition-all duration-500 transform hover:-translate-y-1">
+                    <div class="w-10 h-10 rounded-full bg-forestInk/5 border border-forestInk/10 flex items-center justify-center text-forestInk mb-6">
+                        <i class="fa-solid fa-comments text-sm"></i>
+                    </div>
+                    <h3 class="font-title font-bold text-forestInk text-base mb-3">진솔한 평판의 지지자</h3>
+                    <p class="text-xs text-editorialGray leading-relaxed font-body">
+                        협찬이나 광고 마케팅에 휘둘리지 않고, 실제 독자의 가슴 어린 진짜 리뷰와 검증을 중요하게 생각하시는 분
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1.5px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 5. 책 상세 소개 (Detail Section - Transitions seamlessly back into a majestic deep green theme) -->
+    <section id="detail-section" class="py-32 reveal" style="background: linear-gradient(180deg, #EFEBE0 0%, #1A352F 100%);">
+        <div class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
+            <div class="text-center mb-16">
+                <span class="text-warmGold font-serifAccent italic tracking-widest text-lg font-bold block mb-2 text-glow-gold">Deep Dive</span>
+                <h2 class="font-title text-3xl sm:text-4xl font-semibold text-paperWhite editorial-line text-glow-light">사색과 탐험: 책 속으로 깊이</h2>
+                <p class="text-mossGreen mt-3 text-xs sm:text-sm font-body">위의 추천 도서 목록에서 책 카드를 클릭하면 상세한 큐레이션 코멘트가 우아하게 펼쳐집니다.</p>
+            </div>
+
+            <!-- Detail Display Area -->
+            <div id="detail-container" class="bg-white rounded-[24px] border border-forestInk/20 p-8 sm:p-12 shadow-[0_20px_50px_rgba(0,0,0,0.15)]">
+                <!-- Initial placeholder when no book is actively focused -->
+                <div class="flex flex-col items-center justify-center py-16 text-center text-editorialGray">
+                    <i class="fa-solid fa-bookmark text-4xl mb-4 animate-pulse text-warmGold"></i>
+                    <p class="font-title text-xl font-bold text-forestInk">도서를 선택해 주세요</p>
+                    <p class="text-xs mt-2 max-w-sm font-body">도서 컬렉션 카드 중 원하시는 책을 클릭하면 해당 도서의 심층 코멘트와 명문장을 열람하실 수 있습니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 8. 독서 한마디 (Quote Section - Lush Forest Moss Green Backdrop) -->
+    <section class="py-32 text-center text-paperWhite px-6 reveal relative overflow-hidden" style="background: linear-gradient(135deg, #27463F 0%, #1E312C 100%);">
+        <div class="absolute inset-0 opacity-[0.04] pointer-events-none">
+            <i class="fa-solid fa-tree text-[280px] text-paperWhite absolute -bottom-24 -left-16"></i>
+            <i class="fa-solid fa-book-open text-[220px] text-paperWhite absolute -top-16 -right-16"></i>
+        </div>
+        
+        <div class="max-w-3xl mx-auto z-10 relative">
+            <i class="fa-solid fa-quote-left text-warmGold text-3xl mb-8"></i>
+            <!-- SongamLeeHyeongSik font for pure handwritten impression quote -->
+            <p class="font-quote text-4xl sm:text-5xl lg:text-6xl leading-snug max-w-2xl mx-auto mb-8 text-warmGold text-glow-gold tracking-wide">
+                "좋은 책은 한 번 읽고 끝나는 것이 아니라 오래 마음속에 남는다."
+            </p>
+            <p class="text-[#A2C4B7] text-xs sm:text-sm tracking-widest font-semibold uppercase font-body">그리고 우리 삶의 은밀한 나침반이 된다.</p>
+            <div class="w-12 h-[1.5px] bg-warmGold/40 mx-auto mt-8"></div>
+        </div>
+    </section>
+
+    <!-- Bronze Part Divider -->
+    <div class="w-full h-[1px]" style="background: linear-gradient(90deg, transparent, #C8A96A 50%, transparent);"></div>
+
+    <!-- 9. CTA (Call To Action - Seamless Dark Green Continuation) -->
+    <section class="py-32 text-center px-6 reveal" style="background: linear-gradient(180deg, #1E312C 0%, #172421 100%);">
+        <div class="max-w-2xl mx-auto">
+            <h2 class="font-title text-2xl sm:text-3xl font-semibold text-paperWhite mb-3 text-glow-light">당신의 영혼을 깨울 다음 이야기가 문 앞을 두드립니다</h2>
+            <p class="text-xs sm:text-sm text-mossGreen mb-10 font-body">내면의 감수성과 지적 모험을 완성시켜 줄 서재의 보물을 찾아보세요.</p>
+            <button onclick="scrollToElement('#collection')" class="group px-7 py-3.5 hover:opacity-95 text-paperWhite font-semibold rounded-full shadow-md hover:shadow-lg transition-all duration-500 transform hover:scale-105 active:scale-95 inline-flex items-center gap-2.5 text-xs tracking-wider font-body" style="background: linear-gradient(90deg, #27463F 0%, #C8A96A 100%); border-radius: 18px;">
+                <span>다음 책 만나러 가기</span>
+                <i class="fa-solid fa-arrow-down-long group-hover:translate-y-1 transition-transform duration-300 text-warmGold"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- 10. 푸터 (Footer) -->
+    <footer class="bg-[#121C1A] text-paperWhite py-16 px-6 sm:px-8 lg:px-12 border-t border-forestInk/20 mt-auto text-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <!-- Left Information -->
+            <div class="text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-3.5 mb-4">
+                    <div class="w-8 h-8 bg-paperWhite/10 rounded-full flex items-center justify-center text-warmGold border border-paperWhite/20">
+                        <i class="fa-solid fa-tree text-xs"></i>
+                    </div>
+                    <span class="font-title font-bold text-lg tracking-wider text-paperWhite">Forest Library</span>
+                </div>
+                <p class="text-xs text-mossGreen italic font-body">"읽고, 기록하고, 함께 추천합니다."</p>
+                <p class="text-[10px] text-mossGreen/50 mt-5 font-body">&copy; 2026 Forest Library. All rights reserved.</p>
+            </div>
+
+            <!-- Right: Contact -->
+            <div class="flex flex-col items-center md:items-end gap-3.5 text-center md:text-right font-body">
+                <span class="text-xs uppercase tracking-widest text-warmGold font-semibold">Contact & Support</span>
+                <div class="flex items-center gap-4 mt-1">
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="w-9 h-9 bg-paperWhite/10 hover:bg-warmGold hover:text-forestInk border border-paperWhite/10 rounded-full flex items-center justify-center text-paperWhite transition-all duration-500" title="GitHub">
+                        <i class="fa-brands fa-github text-base"></i>
+                    </a>
+                    <a href="mailto:contact@forestlibrary.com" class="w-9 h-9 bg-paperWhite/10 hover:bg-warmGold hover:text-forestInk border border-paperWhite/10 rounded-full flex items-center justify-center text-paperWhite transition-all duration-500" title="Email Contact">
+                        <i class="fa-solid fa-envelope text-sm"></i>
+                    </a>
+                </div>
+                <p class="text-[10px] text-mossGreen/75 max-w-xs leading-relaxed">본 서재는 순수 바닐라 환경에서 구동되는 프라이빗 북 큐레이션 포트폴리오 에디션입니다.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Section -->
+    <script>
+        // 1. 도서 데이터베이스 객체 배열 (복합 장르 연계 완벽 반영)
+        const booksData = [
+            {
+                id: "origin",
+                title: "종의 기원",
+                author: "정유정",
+                genres: ["추리", "스릴러"], 
+                genreDisplay: "추리/스릴러",
+                // -----이미지첨부!----- 직접 등록하신 이미지 경로를 작성해주세요. (예: "origin.jpg")
+                image: "https://th.bing.com/th/id/OIP.E2KGLQmkbs1I_KO2w7TmcwHaJ6?w=203&h=272&c=7&r=0&o=7&pid=1.7&rm=3", 
+                rating: 5,
+                ratingStars: 5,
+                oneLiner: "끝없이 인간의 악을 들여다보게 만드는 최고의 심리 스릴러",
+                summary: "주인공 유진은 어느 날 피로 물든 집에서 깨어난다. 기억은 흐릿하고 어머니는 살해된 채 발견된다. 독자는 유진의 시선을 따라 사건의 진실을 하나씩 마주하게 되며, 그의 내면에 숨겨진 본성과 과거를 함께 추적하게 된다.",
+                reason: "인간의 심리를 치밀하게 묘사하며 긴장감을 끝까지 유지하는 작품이다. 단순한 범인 찾기가 아니라 '악은 어떻게 만들어지는가'라는 질문을 던지는 소설이라 오래 기억",
+                target: "인간 심리의 어두운 이면을 속도감 넘치는 스릴러로 겪어보고 싶은 장르 소설 팬",
+                sentence: " '내 안에도 이런 괴물이 숨어있지 않을까' "
+            },
+            {
+                id: "hunter",
+                title: "메스를 든 사냥꾼",
+                author: "최이도",
+                genres: ["스릴러"],
+                genreDisplay: "범죄/스릴러",
+                // -----이미지첨부!----- 직접 등록하신 이미지 경로를 작성해주세요. (예: "hunter.jpg")
+                image: "https://th.bing.com/th/id/OIP.ZcZFqfj7bd90i8gIzvssVgHaLT?w=202&h=308&c=7&r=0&o=7&pid=1.7&rm=3", 
+                rating: 4.5,
+                ratingStars: 4,
+                oneLiner: "몰입감 넘치는 추적",
+                summary: "살인자 아빠를 죽이고 검의관이 된 나, 시체를 검의하던 중 아빠의 흔적을 발견하다.",
+                reason: "치밀한 범죄 설계, 메스를 쥐고 사건을 파헤치는 주인공의 날카롭고 입체적인 활약상과 작가의 탁월한 디테일 연구력을 추천 이유로 설명하세요.",
+                target: "과학 수사물, 정교한 범죄 프로파일링 스릴러를 선호하며 손에 땀을 쥐게 만드는 탄탄한 심리 싸움을 즐기시는 분",
+                sentence: " '생명과 소멸의 경계, 그 메스 끝에 매달린 수많은 사람들의 숨결을' "
+            },
+            {
+                id: "akui",
+                title: "악의",
+                author: "히가시노 게이고",
+                genres: ["추리"],
+                genreDisplay: "추리",
+                // -----이미지첨부!----- 직접 등록하신 이미지 경로를 작성해주세요. (예: "akui.jpg")
+                image: "https://th.bing.com/th/id/OIP.bev528Xt2TpQutD2iY9pxgAAAA?w=203&h=294&c=7&r=0&o=7&pid=1.7&rm=3", 
+                rating: 5,
+                ratingStars: 5,
+                oneLiner: "'살해 동기'를 끈질기게 추적하여 추리 소설의 패러다임을 바꾼 역사적 명작",
+                summary: "히가시노 게이고의 대표 베스트셀러 '악의'. 소설가가 시신으로 발견되고, 그의 친구가 범인으로 체포된 직후부터 펼쳐지는 숨가쁜 기록과 추리.",
+                reason: "단순히 살인마가 누구인지 맞히는 'whodunit'을 넘어, 범죄의 근원에 도사린 알 수 없는 순수한 악의적 감정(why)을 추적하는 놀라운 통찰력을 품었다.",
+                target: "반전에 반전을 거듭하는 기발하고 클래식한 일본 본격 추리 소설의 깊은 서사적 매력에 침잠해보고 싶으신 분",
+                sentence: " '당신이 나를 무너뜨리려 했던 진짜 이유는...' "
+            },
+            {
+                id: "story",
+                title: "당신 인생의 이야기",
+                author: "테드 창",
+                genres: ["SF"],
+                genreDisplay: "SF",
+                // -----이미지첨부!----- 직접 등록하신 이미지 경로를 작성해주세요. (예: "story.jpg")
+                image: "https://th.bing.com/th/id/OIP.4DMvcjnNv-SK4zorl6ZRBwAAAA?w=137&h=206&c=7&r=0&o=7&pid=1.7&rm=3", 
+                rating: 5,
+                ratingStars: 5,
+                oneLiner: "언어학을 통해 인간의 시간이 가진 경계를 무너뜨려버리는 지적인 SF 걸작",
+                summary: "외계 생명체와의 소통을 시작한 언어학자는 새로운 언어를 배우며 시간에 대한 인식이 변화하기 시작한다. 여러 단편을 통해 인간, 기술, 운명, 선택이라는 주제를 깊이 있게 다룬다.",
+                reason: "치밀한 과학적 지식을 서정적인 문장으로 변형하여, 삶의 시작과 예정된 비극적 끝을 마주하고도 당당하게 걸어 나가겠다고 다짐하게 만드는 인간 존엄을 찬미하는 감동의 SF.",
+                target: "공상과학 소설을 넘어 철학, 삶의 주체성, 거대한 스케일의 서정성 속에서 새로운 지적 희열을 만나고 싶은 분",
+                sentence: " '처음부터 끝까지, 나는 모든 일들의 여정을 알고 있었음에도 기쁜 마음으로 걸어가리라.' "
+            },
+            {
+                id: "ubermensch",
+                title: "위버멘쉬",
+                author: "프리드리히 니체",
+                genres: ["철학"],
+                genreDisplay: "철학",
+                // -----이미지첨부!----- 직접 등록하신 이미지 경로를 작성해주세요. (예: "ubermensch.jpg")
+                image: "https://th.bing.com/th/id/OIP.mc4C4wMwm6jGz40lsZum7gHaLl?w=115&h=180&c=7&r=0&o=7&pid=1.7&rm=3", 
+                rating: 4.5,
+                ratingStars: 4,
+                oneLiner: "수동적이고 안이한 삶을 깨부수고 스스로 주체적인 창조자가 되라 조언하는 자극제 같은 철학 한 줄",
+                summary: "니체의 핵심 사상 '위버멘쉬(초인)'의 형성과정과 기존 전통 도덕적 질서에 대한 강렬한 전복, 망치를 든 철학가 니체가 던지는 인간 생명력 극대화의 철학을 설명한다.",
+                reason: "고민과 권태, 방황 속에 갇힌 오늘날 현대인들에게 스스로 삶의 가치를 직접 입법하고 긍정적으로 거듭나는 방법을 일깨워주는 위대한 철학 사상서의 참다운 효용을 선사한다.",
+                target: "~타인의 시선이나 보편적 사회가 규정한 성공 잣대에서 벗어나, 고유한 나의 고귀함을 단단하게 가꾸고 싶은 탐색가들~",
+                sentence: " '자신을 극복하는 자야말로 비로소 진정한 위버멘쉬의 새벽에 도달하게 된다.' "
+            },
+            {
+                id: "average",
+                title: "평균의 종말",
+                author: "토드 로즈",
+                genres: ["인문/사회"],
+                genreDisplay: "인문/사회",
+                // -----이미지첨부!----- 직접 등록하신 이미지 경로를 작성해주세요. (예: "average.jpg")
+                image: "https://th.bing.com/th/id/OIP.eJKDdte8OdOTTULPgERrnQAAAA?w=140&h=208&c=7&r=0&o=7&pid=1.7&rm=3", 
+                rating: 4.8,
+                ratingStars: 5,
+                oneLiner: "우리를 속여 온 '평균'이라는 가상의 기준을 해체하고, 개개인의 특별한 개성을 일깨워주는 명강의",
+                summary: "하버드 교육대학원 교수인 토드 로즈가 평균 신체 규격, 인적성 평균 수치 등 사회적 표준 of 오류를 지적하고 고유한 재능을 평가하는 새로운 프레임워크를 제안하는 사회 비평서.",
+                reason: "단 하나의 일차원적 잣대로 사람을 일렬로 줄 세우는 현대 경쟁 사회의 모순을 설득력 있는 통계적 데이터와 흥미진진한 실제 예시로 증명하며 희망을 건네는 책이다.",
+                target: "학교, 직장 등 일상 도처에서 타인의 스펙과 나를 끊임없이 비교하며 열등감이나 공허를 겪는 모든 평범한 영혼들",
+                sentence: " '평균적인 사람은 존재하지 않는다. 오직 독창적인 우주를 품은 개개인의 고유한 조합만이 존재할 뿐이다.' "
+            }
+        ];
+
+        // 2. 이미지가 부재하거나 깨졌을 때 세련된 대체 가상 북커버 레이아웃 생성 핸들러 (에디토리얼 크라프트 스타일)
+        function handleImageError(imgElement, title) {
+            const container = imgElement.parentElement;
+            if (container) {
+                container.innerHTML = `
+                    <div class="w-full h-full bg-[#FAF9F7] text-forestInk flex flex-col items-center justify-between p-6 text-center border border-softGray rounded-2xl shadow-inner select-none relative">
+                        <div class="text-[9px] text-warmGold tracking-widest font-serifAccent">FOREST LIBRARY</div>
+                        <div class="flex flex-col items-center">
+                            <i class="fa-solid fa-bookmark text-warmGold/45 text-2xl mb-4"></i>
+                            <span class="font-bookTitle text-sm font-bold text-forestInk leading-tight px-1 break-all">${title}</span>
+                        </div>
+                        <span class="text-[9px] text-mossGreen font-semibold tracking-wider py-1 px-3 rounded-full bg-forestInk/5 border border-forestInk/10 uppercase font-body font-paperlogy">Curation Page</span>
+                    </div>
+                `;
+            }
+        }
+
+        // 3. 도서 카드 그리드 렌더링 함수 (슬림형 고밀도 카드 UI 구조 및 '부크크 명조' 타이틀 연동)
+        function renderBooks(booksToRender) {
+            const gridContainer = document.getElementById('books-grid');
+            gridContainer.innerHTML = '';
+
+            if (booksToRender.length === 0) {
+                gridContainer.innerHTML = `
+                    <div class="col-span-full py-20 text-center text-mossGreen font-body">
+                        <i class="fa-solid fa-inbox text-3xl mb-3 text-softGray"></i>
+                        <p class="font-title text-base font-bold text-forestInk">해당 카테고리의 큐레이션 도서가 없습니다.</p>
+                        <p class="text-xs mt-1 text-editorialGray">서재에 다른 훌륭한 도서가 있으니 다른 분류를 탐색해 보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            booksToRender.forEach(book => {
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= Math.floor(book.ratingStars)) {
+                        starsHTML += '<i class="fa-solid fa-star text-amber-400"></i>';
+                    } else {
+                        starsHTML += '<i class="fa-regular fa-star text-amber-400"></i>';
+                    }
+                }
+
+                // Highly Compact grid card
+                const cardHTML = `
+                    <article class="premium-card overflow-hidden flex flex-col h-full cursor-pointer" onclick="selectBook('${book.id}')" style="border-radius: 24px;">
+                        <!-- Book Art Holder (Slightly narrower height profile) -->
+                        <div class="relative aspect-[3/4.2] bg-[#FAF9F7] overflow-hidden group border-b border-softGray">
+                            <!-- -----이미지첨부!----- 직접 등록하신 이미지 경로를 따옴표 안에 작성해주세요 -->
+                            <img src="${book.image}" alt="${book.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="handleImageError(this, '${book.title}')">
+                            <div class="absolute top-3 right-3 bg-forestInk/90 border border-paperWhite/10 text-warmGold text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider backdrop-blur-sm font-body">
+                                ${book.genreDisplay}
+                            </div>
+                        </div>
+
+                        <!-- Card Meta Body -->
+                        <div class="p-4 flex flex-col flex-grow space-y-3 justify-between">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between items-center text-[10px] font-body">
+                                    <span class="text-mossGreen font-medium">${book.author} 저</span>
+                                    <div class="flex text-[9px] gap-0.5">
+                                        ${starsHTML}
+                                    </div>
+                                </div>
+
+                                <!-- 책 제목: 부크크 명조 적용 -->
+                                <h3 class="font-bookTitle text-sm font-bold text-forestInk leading-tight group-hover:text-warmGold transition-colors line-clamp-1">
+                                    ${book.title}
+                                </h3>
+
+                                <p class="text-[11px] text-editorialGray line-clamp-2 leading-relaxed italic border-l border-warmGold pl-2 font-body">
+                                    "${book.oneLiner}"
+                                </p>
+                            </div>
+
+                            <div class="pt-2.5 border-t border-softGray/50 flex items-center justify-between text-[10px] text-forestInk font-semibold font-body">
+                                <span class="group-hover:text-warmGold flex items-center gap-1 transition-colors">
+                                    <span>자세히</span>
+                                    <i class="fa-solid fa-arrow-right-long text-[8px] text-warmGold"></i>
+                                </span>
+                                <span class="text-[9px] text-mossGreen font-normal">Rating: ${book.rating}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+                gridContainer.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // 4. 장르 필터 기능 (복수 연계 배열 매핑 처리)
+        function filterGenre(genre) {
+            const buttons = document.querySelectorAll('.genre-btn');
+            buttons.forEach(btn => {
+                const btnGenre = btn.getAttribute('data-genre');
+                if (btnGenre === genre) {
+                    btn.className = "genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-paperWhite bg-forestInk border-forestInk shadow-sm";
+                } else {
+                    btn.className = "genre-btn px-5 py-2.5 rounded-full text-xs font-semibold border transition-all duration-500 active:scale-95 text-editorialGray bg-white border-softGray hover:border-forestInk";
+                }
+            });
+
+            if (genre === 'all') {
+                renderBooks(booksData);
+            } else {
+                const filtered = booksData.filter(book => book.genres.includes(genre));
+                renderBooks(filtered);
+            }
+        }
+
+        // 5. 도서 상세 큐레이션 정보 업데이트 렌더러 (독창적인 매거진형 레이아웃 + 페이퍼로지 헤더 적용)
+        function selectBook(id) {
+            const book = booksData.find(b => b.id === id);
+            if (!book) return;
+
+            const detailContainer = document.getElementById('detail-container');
+            
+            let starsHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.floor(book.ratingStars)) {
+                    starsHTML += '<i class="fa-solid fa-star text-amber-400"></i>';
+                } else {
+                    starsHTML += '<i class="fa-regular fa-star text-amber-400"></i>';
+                }
+            }
+
+            // Elegant grid setup highlighting "Reason for Recommendation"
+            detailContainer.innerHTML = `
+                <div class="flex flex-col lg:flex-row gap-16 items-start transition-opacity duration-700 opacity-0" id="detail-card-inner">
+                    <!-- Left Column: Portrait Book Stand frame -->
+                    <div class="w-full lg:w-2/5 flex flex-col items-center">
+                        <div class="bg-paperWhite p-5 rounded-[32px] border border-softGray shadow-[0_10px_25px_-5px_rgba(39,70,63,0.08)]">
+                            <div class="relative w-52 sm:w-60 aspect-[3/4.2] rounded-2xl overflow-hidden shadow-sm transform hover:scale-102 transition-transform duration-500">
+                                <!-- -----이미지첨부!----- 직접 등록하신 이미지 경로를 따옴표 안에 작성해주세요 -->
+                                <img src="${book.image}" alt="${book.title}" class="w-full h-full object-cover" onerror="handleImageError(this, '${book.title}')">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-40"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mini Stats Card -->
+                        <div class="w-full max-w-sm bg-[#FAF9F7] border border-softGray rounded-2xl p-5 mt-8 space-y-3.5 text-xs font-body">
+                            <div class="flex justify-between items-center pb-2.5 border-b border-softGray/60">
+                                <span class="text-mossGreen font-medium">저자 정보</span>
+                                <span class="font-bold text-forestInk">${book.author} 저</span>
+                            </div>
+                            <div class="flex justify-between items-center pb-2.5 border-b border-softGray/60">
+                                <span class="text-mossGreen font-medium">서재 분류</span>
+                                <span class="font-semibold text-warmGold uppercase tracking-wider">${book.genreDisplay}</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-mossGreen font-medium">독자 평점</span>
+                                <div class="flex items-center gap-1.5">
+                                    <div class="flex text-[10px]">${starsHTML}</div>
+                                    <span class="font-bold text-forestInk">${book.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Premium Textual Display -->
+                    <div class="w-full lg:w-3/5 space-y-9">
+                        <div>
+                            <span class="px-3.5 py-1 rounded-full bg-forestInk/5 text-forestInk text-[10px] font-bold tracking-wider uppercase border border-forestInk/10 font-body font-paperlogy">${book.genreDisplay} Curation</span>
+                            <!-- 책 제목: 부크크 명조 적용 -->
+                            <h3 class="font-bookTitle text-3xl sm:text-4xl font-extrabold text-forestInk mt-4 leading-tight">${book.title}</h3>
+                            <p class="text-xs text-editorialGray mt-1 font-bookTitle italic">${book.author} 지음</p>
+                        </div>
+
+                        <!-- One Liner quote -->
+                        <div class="bg-[#FAF9F7] border-l-2 border-warmGold p-6 rounded-r-2xl shadow-sm border-y border-r border-softGray">
+                            <i class="fa-solid fa-quote-left text-warmGold/30 text-xl block mb-2"></i>
+                            <p class="font-bookTitle italic text-forestInk text-base sm:text-lg font-light leading-relaxed">
+                                "${book.oneLiner}"
+                            </p>
+                        </div>
+
+                        <!-- Plot Summary (Sub-themes: 페이퍼로지 적용) -->
+                        <div class="space-y-3 font-body">
+                            <h4 class="font-paperlogy font-bold text-forestInk text-base flex items-center gap-2">
+                                <i class="fa-solid fa-book-open-reader text-warmGold text-sm"></i>
+                                도서 줄거리 요약
+                            </h4>
+                            <p class="text-sm text-editorialGray leading-relaxed pl-1 whitespace-pre-line">
+                                ${book.summary}
+                            </p>
+                        </div>
+
+                        <!-- Core Highlight: Why I Recommend (Sub-themes: 페이퍼로지 적용) -->
+                        <div class="bg-[#27463F] p-7 sm:p-10 rounded-[24px] text-paperWhite shadow-lg relative overflow-hidden">
+                            <div class="absolute -top-6 -right-6 text-paperWhite/5 text-9xl pointer-events-none">
+                                <i class="fa-solid fa-feather"></i>
+                            </div>
+                            <h4 class="font-paperlogy font-bold text-lg text-warmGold flex items-center gap-2.5 mb-5 text-glow-gold">
+                                <i class="fa-solid fa-circle-notch text-xs text-warmGold animate-spin" style="animation-duration: 8s;"></i>
+                                큐레이터가 적극 추천하는 이유
+                            </h4>
+                            <p class="text-sm sm:text-base leading-relaxed text-paperWhite/90 pl-1 whitespace-pre-line font-bookTitle font-light">
+                                ${book.reason}
+                            </p>
+                        </div>
+
+                        <!-- Recommendation Targets (Sub-themes: 페이퍼로지 적용) -->
+                        <div class="space-y-3 font-body">
+                            <h4 class="font-paperlogy font-bold text-forestInk text-base flex items-center gap-2">
+                                <i class="fa-solid fa-compass text-warmGold text-sm"></i>
+                                이런 분께 가장 잘 어울립니다
+                            </h4>
+                            <div class="p-4 bg-forestInk/5 rounded-xl border border-forestInk/10 text-xs sm:text-sm text-editorialGray">
+                                ${book.target}
+                            </div>
+                        </div>
+
+                        <!-- Impression Quote (Sub-themes: 페이퍼로지 적용, 문장: 송암 이형식체 적용) -->
+                        <div class="pt-6 border-t border-softGray">
+                            <span class="font-paperlogy text-xs uppercase tracking-wider text-mossGreen font-bold block">인상 깊었던 명문장</span>
+                            <div class="mt-2.5 text-3xl sm:text-4xl font-quote text-forestInk font-semibold leading-relaxed tracking-wide">
+                                ${book.sentence}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Trigger Fade In Transition
+            setTimeout(() => {
+                const inner = document.getElementById('detail-card-inner');
+                if (inner) inner.classList.remove('opacity-0');
+            }, 50);
+
+            scrollToElement('#detail-section');
+        }
+
+        // 6. 부드러운 스크롤 헬퍼 함수
+        function scrollToElement(selector) {
+            const element = document.querySelector(selector);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // 7. Intersection Observer 기반의 스크롤 등장 효과 및 라이브러리 기초화 핸들러
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            const observerOptions = {
+                root: null,
+                threshold: 0.1,
+                rootMargin: '0px 0px -40px 0px'
+            };
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            reveals.forEach(el => revealObserver.observe(el));
+
+            // Mobile menu Toggle setup
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const mobileLinks = mobileMenu.querySelectorAll('a');
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // 8. 도서 그리드 렌더링 및 Today's Pick 이미지/데이터 바인딩 동기화 처리
+            renderBooks(booksData);
+            
+            // Sync and Load Today's Pick Cover Art smoothly
+            const defaultTodayBook = booksData.find(b => b.id === 'story');
+            if (defaultTodayBook) {
+                const todayImageEl = document.getElementById('today-image');
+                if (todayImageEl) {
+                    todayImageEl.src = defaultTodayBook.image;
+                }
+            }
+
+            // Populate Details with a default book initially
+            setTimeout(() => {
+                selectBook('story');
+            }, 100);
+        });
+    </script>
+</body>
+</html>
